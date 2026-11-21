@@ -7,6 +7,7 @@
     xmlns:v="clr-namespace:Puyo_Puyo_Tetris_Archipelago.Views"
     xmlns:local="clr-namespace:Puyo_Puyo_Tetris_Archipelago.Views"
     xmlns:ppts="clr-namespace:Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes"
+    xmlns:ppc="clr-namespace:Puyo_Puyo_Tetris_Archipelago.Views.Controls"
     mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 >
     <!--Main grid, layout header auto, body fill-->
@@ -47,67 +48,114 @@
             </ppts:PptShape>
         </Grid>
 
-        <!--Body grid, centered stretch, content fill-->
-        <Grid Name="Body" Grid.Row="1" Grid.RowSpan="4">
-            <ppts:PptShape Grid.RowSpan="4" Grid.ColumnSpan="4" Scalable="True" Margin="-5,-5,-5,-5" Fill="White" InnerOutlineBrush="#646664" InnerOutlineWidth="5" OuterOutlineWidth="0" ShadowOffset="0,8" Point1="0,10" Point2="0,110">
-            </ppts:PptShape>
-            <Grid Name="BodyContainer" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="20">
+        <!--Main body parallelogram-->
+        <ppts:PptShape Grid.Row="1" Grid.RowSpan="4" Scalable="True" StrictBounds="True" Margin="-5,-5,-5,-5" Fill="White" InnerOutlineBrush="#646664" InnerOutlineWidth="5" OuterOutlineWidth="0" ShadowOffset="0,8" Point1="0,10" Point2="100,0" Point3="100,100" Point4="0,110">
+            <Grid Name="Body" Margin="0,5">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="6*"/>
+                    <RowDefinition Height="1*" />
                 </Grid.RowDefinitions>
 
-                <!--Scrollviewer with stackpanel, center floating, content size fill-->
-                <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"  VerticalAlignment="Center" HorizontalAlignment="Stretch" Padding="10">
-                    <StackPanel Name="InputFields">
+                <!--Inner purple settings box-->
+                <ppts:PptShape x:Name="InputPanel" Grid.Row="0" Scalable="True" Margin="30,20,30,8" Fill="#E9E2F0" InnerOutlineBrush="White" InnerOutlineWidth="0" OuterOutlineBrush="#5B1FB0" OuterOutlineWidth="3" ShadowOffset="0,0" Point1="0,0" Point2="100,0" Point3="100,100" Point4="0,100"
+                               ShowDots="True" DotBrush="#B2A6C0" DotOutlineBrush="#E6AEF8" DotOutlineThickness="0.35" DotSpacing="2.25" DotMinDiameter="0.75" DotMaxDiameter="2" DotAngle="0" GrowAngle="270">
+                    <!--Viewbox auto scaling-->
+                    <Viewbox Stretch="Uniform" MaxWidth="{Binding ActualWidth, ElementName=InputPanel}" MaxHeight="{Binding ActualHeight, ElementName=InputPanel}">
+                        <StackPanel Name="InputFields" Width="760" Margin="8">
 
-                        <!--per input grid, inputs 3 times as wide as the label-->
-                        <Grid Name="HostInputGrid">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>
-                                <ColumnDefinition Width="3*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Host:" Margin="0,5"/>
-                            <TextBox Grid.Column="1" Name="HostTextBox" Margin="0,5"/>
-                        </Grid>
+                            <!--per input row, translucent highlight behind, yellow label left then the value box, every row one height-->
+                            <Grid Name="HostInputGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="3*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="12" Background="#90DB7BFF" Margin="0,3"/>
+                                <ppts:OutlinedText Grid.Column="0" Text="Host:" FontSize="22" OutlineThickness="3" TextBrush="#FFE02E" OutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ppc:PptTextBox Grid.Column="1" x:Name="HostTextBox" Height="36" Margin="6,10,10,10"/>
+                            </Grid>
 
-                        <Grid Name="PortInputGrid">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>
-                                <ColumnDefinition Width="3*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Port:" Margin="0,5"/>
-                            <TextBox Grid.Column="1" Name="PortTextBox" Margin="0,5" Text="38281"/>
-                        </Grid>
+                            <Grid Name="PortInputGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="3*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="12" Background="#90DB7BFF" Margin="0,3"/>
+                                <ppts:OutlinedText Grid.Column="0" Text="Port:" FontSize="22" OutlineThickness="3" TextBrush="#FFE02E" OutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ppc:PptTextBox Grid.Column="1" x:Name="PortTextBox" Height="36" Margin="6,10,10,10" Text="38281"/>
+                            </Grid>
 
-                        <Grid Name="SlotInputGrid">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>
-                                <ColumnDefinition Width="3*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Slot:" Margin="0,5"/>
-                            <TextBox Grid.Column="1" Name="SlotTextBox" Margin="0,5"/>
-                        </Grid>
+                            <Grid Name="SlotInputGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="3*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="12" Background="#90DB7BFF" Margin="0,3"/>
+                                <ppts:OutlinedText Grid.Column="0" Text="Slot:" FontSize="22" OutlineThickness="3" TextBrush="#FFE02E" OutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ppc:PptTextBox Grid.Column="1" x:Name="SlotTextBox" Height="36" Margin="6,10,10,10"/>
+                            </Grid>
 
-                        <Grid Name="PasswordInputGrid">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>
-                                <ColumnDefinition Width="3*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Password:" Margin="0,5"/>
-                            <PasswordBox Grid.Column="1" Name="PasswordBox" Margin="0,5"/>
-                        </Grid>
-                    </StackPanel>
-                </ScrollViewer>
+                            <Grid Name="PasswordInputGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="3*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="12" Background="#90DB7BFF" Margin="0,3"/>
+                                <ppts:OutlinedText Grid.Column="0" Text="Password:" FontSize="22" OutlineThickness="3" TextBrush="#FFE02E" OutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ppc:PptTextBox Grid.Column="1" x:Name="PasswordInput" Height="36" Margin="6,10,10,10"/>
+                            </Grid>
+                        </StackPanel>
+                    </Viewbox>
+                </ppts:PptShape>
 
-                <!--Connect button, stretch horizontally, auto height-->
-                <Button Grid.Row="1" Click="ConnectButton_Click" Name="ConnectButton" Content="Connect" HorizontalAlignment="Stretch" Margin="0,10" />
+
+                <!--Auto scaling button-->
+                <Button Grid.Row="1" Click="ConnectButton_Click" Name="ConnectButton" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,4,0,10" Cursor="Hand"
+                        Width="{Binding ActualWidth, ElementName=InputPanel}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <!--PPTShape as background-->
+                            <Grid x:Name="Root">
+                                <ppts:PptShape x:Name="Shape" Scalable="True" Point1="0,0" Point2="100,0" Point3="100,100" Point4="0,100"
+                                               OuterOutlineBrush="#5800B0" InnerOutlineWidth="0" OuterOutlineWidth="3" ShadowOffset="0,0">
+                                    <ppts:PptShape.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#C98CF0" Offset="0"/>
+                                            <GradientStop Color="#9E55E0" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </ppts:PptShape.Fill>
+                                </ppts:PptShape>
+                                <ppts:OutlinedText x:Name="Label" OutlineBrush="#5800B0" ShadowOffset="0,0" Scalable="True" Text="Connect" Margin="0,5" LetterOffset="0" LetterRotation="0" TextRotation="0"/>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <!--On hover-->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Shape" Property="Fill">
+                                        <Setter.Value>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#FFCF58" Offset="0"/>
+                                                <GradientStop Color="#F76908" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Setter TargetName="Label" Property="TextBrush" Value="#FFFF02"/>
+                                    <Setter TargetName="Shape" Property="ShadowOffset" Value="5,5"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Shape" Property="ShadowOffset" Value="0,2"/>
+                                    <Setter TargetName="Root" Property="RenderTransform">
+                                        <Setter.Value>
+                                            <TranslateTransform Y="4"/>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
             </Grid>
-        </Grid>
+        </ppts:PptShape>
 
-
-
-        <!--Header grid, TODO-->
+        <!--Header grid-->
         <Grid Grid.Row="0" Grid.RowSpan="2" Name="Header" Margin="0,0,0,0">
             <Grid Name="HeaderContainer">
                 <Grid.ColumnDefinitions>
@@ -115,25 +163,14 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <ppts:PptShape Scalable="True" ShowDots="True" Point1="0,0" Point2="690,0" Point3="580,130" Point4="0,150" DotAngle="0" GrowAngle="0" DotMinDiameter="5" DotMaxDiameter="5" DotSpacing="10" InnerOutlineBrush="#5800B0" OuterOutlineBrush="White" OuterOutlineWidth="5" InnerOutlineWidth="5">
+                <ppts:PptShape Scalable="True" ShowDots="True" Point1="0,0" Point2="690,0" Point3="580,130" Point4="0,150" DotAngle="0" GrowAngle="0" DotMinDiameter="5" DotMaxDiameter="5" DotSpacing="10" DotBrush="#80EDDCB6" InnerOutlineBrush="#5800B0" OuterOutlineBrush="White" OuterOutlineWidth="5" InnerOutlineWidth="5">
                     <ppts:PptShape.Fill>
                         <LinearGradientBrush StartPoint="1,0" EndPoint="0,0">
                             <GradientStop Color="#C98CF0" Offset="0"/>
                             <GradientStop Color="#9E55E0" Offset="1"/>
                         </LinearGradientBrush>
                     </ppts:PptShape.Fill>
-                    <ppts:PptShape.DotBrush>
-                        <DrawingBrush>
-                            <DrawingBrush.Drawing>
-                                <GeometryDrawing Brush="#80EDDCB6">
-                                    <GeometryDrawing.Geometry>
-                                        <EllipseGeometry RadiusX="1" RadiusY="1" Center="0,0"/>
-                                    </GeometryDrawing.Geometry>
-                                </GeometryDrawing>
-                            </DrawingBrush.Drawing>
-                        </DrawingBrush>
-                    </ppts:PptShape.DotBrush>
-                    <ppts:OutlinedText OutlineBrush="#5800B0" Scalable="True" Text="Connect" Margin="10" LetterOffset="4" LetterRotation="4" TextRotation="-8"></ppts:OutlinedText>
+                    <ppts:OutlinedText OutlineBrush="#5800B0" Scalable="True" Text="Archipelago" Margin="10" LetterOffset="4" LetterRotation="4" TextRotation="-8"></ppts:OutlinedText>
                 </ppts:PptShape>
             </Grid>
         </Grid>

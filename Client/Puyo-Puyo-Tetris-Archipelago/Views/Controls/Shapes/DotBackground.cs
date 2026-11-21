@@ -12,12 +12,12 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
     // Draw the gradient background behind the dots
     [DependencyProperty<bool>("DrawBackground", DefaultValue = true)]
     // Background gradient colors, top to bottom
-    [DependencyProperty<Color>("BackgroundStartColor")]
-    [DependencyProperty<Color>("BackgroundEndColor")]
+    [DependencyProperty<Color>("BackgroundStartColor", DefaultValueExpression = "(System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(\"#FFFFFF\")")]
+    [DependencyProperty<Color>("BackgroundEndColor", DefaultValueExpression = "(System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(\"#EFEFF3\")")]
     // Dot fill color
-    [DependencyProperty<Color>("DotColor")]
+    [DependencyProperty<Color>("DotColor", DefaultValueExpression = "(System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(\"#C9C9D0\")")]
     // Dot outline color and thickness
-    [DependencyProperty<Color>("DotOutlineColor")]
+    [DependencyProperty<Color>("DotOutlineColor", DefaultValueExpression = "(System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(\"#CEB4F1\")")]
     [DependencyProperty<double>("DotOutlineThickness", DefaultValue = 0.8)]
     // Size range of the dots
     [DependencyProperty<double>("MinDotRadius", DefaultValue = 2.0)]
@@ -37,12 +37,6 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
 
             // Trigger re-render on window size change
             SizeChanged += (_, __) => InvalidateVisual();
-
-            // Default color values
-            DotColor = (Color)ColorConverter.ConvertFromString("#C9C9D0");
-            DotOutlineColor = (Color)ColorConverter.ConvertFromString("#CEB4F1");
-            BackgroundStartColor = (Color)ColorConverter.ConvertFromString("#FFFFFF");
-            BackgroundEndColor = (Color)ColorConverter.ConvertFromString("#EFEFF3");
         }
 
         // Rerender if property changes

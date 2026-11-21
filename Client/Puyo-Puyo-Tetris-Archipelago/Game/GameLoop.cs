@@ -52,7 +52,6 @@ namespace Puyo_Puyo_Tetris_Archipelago.Game
                 try
                 {
                     pollable.Poll();
-                    _logger.LogDebug($"Polling {pollable.GetType().Name}");
                 }
                 catch (Exception ex)
                 {

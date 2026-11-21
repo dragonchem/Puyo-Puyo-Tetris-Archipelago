@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
 
 namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
@@ -30,6 +31,13 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
         private double _height;
         private double _aspect;
 
+        // Grid rendered to a bitmap for resizing
+        private RenderTargetBitmap? _cache;
+        // Size the bitmap was rendered at
+        private Size _cacheSize;
+        // True while a background render is in flight so only one runs at a time
+        private bool _renderPending;
+
         static GridBackground()
         {
             // Colors set once and frozen
@@ -41,18 +49,69 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
 
         public GridBackground()
         {
-            // Keep the box inside its parent, and re-render on window size change
+            // Keep the box inside its parent
             ClipToBounds = true;
-            SizeChanged += (_, _) => InvalidateVisual();
+            SizeChanged += (_, _) =>
+            {
+                // Start render on other thread
+                RequestRender();
+                InvalidateVisual();
+            };
         }
 
         protected override void OnRender(DrawingContext drawingContext)
         {
-            // Set resolution globals
+            double width = ActualWidth;
+            double height = ActualHeight;
+            if (width > 0 && height > 0)
+            {
+                // Make sure a render is on its way, then stretch whatever we have to the current size
+                RequestRender();
+                if (_cache != null) drawingContext.DrawImage(_cache, new Rect(0, 0, width, height));
+            }
+        }
+
+        /// <summary>
+        /// Kicks off a background render of the grid at the current size if one is needed and none is running
+        /// </summary>
+        private void RequestRender()
+        {
             double width = ActualWidth;
             double height = ActualHeight;
             if (width <= 0 || height <= 0) return;
 
+            // One render at a time, and skip if the cache is already at this size
+            if (_renderPending) return;
+            bool sizeMatches = _cache != null && Math.Abs(width - _cacheSize.Width) < 0.5 && Math.Abs(height - _cacheSize.Height) < 0.5;
+            if (sizeMatches) return;
+
+            // Build the grid drawing on the UI thread then freeze it so the worker can rasterize it
+            DrawingGroup content = new DrawingGroup();
+            using (DrawingContext context = content.Open())
+                DrawGrid(context, width, height);
+            content.Freeze();
+
+            // Render at device pixels so the lines stay sharp on high dpi screens
+            double dpiScale = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+            int pixelWidth = Math.Max(1, (int)Math.Ceiling(width * dpiScale));
+            int pixelHeight = Math.Max(1, (int)Math.Ceiling(height * dpiScale));
+            Size target = new Size(width, height);
+
+            _renderPending = true;
+            AsyncRenderer.Render(content, pixelWidth, pixelHeight, 96.0 * dpiScale, rendered =>
+            {
+                _renderPending = false;
+                _cache = rendered;
+                _cacheSize = target;
+                InvalidateVisual();
+            });
+        }
+
+        /// <summary>
+        /// Draws the full gray grid at a given size
+        /// </summary>
+        private void DrawGrid(DrawingContext drawingContext, double width, double height)
+        {
             _width = width;
             _height = height;
             _aspect = width / height;

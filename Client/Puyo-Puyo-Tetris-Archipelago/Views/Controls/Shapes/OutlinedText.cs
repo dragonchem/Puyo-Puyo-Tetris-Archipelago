@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
@@ -20,38 +21,31 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
     [DependencyProperty<double>("LetterOffset", DefaultValue = 0.0)]
     [DependencyProperty<double>("LetterRotation", DefaultValue = 0.0)]
     // Brush to use for the text color
-    [DependencyProperty<Brush>("TextBrush")]
+    [DependencyProperty<Brush>("TextBrush", DefaultValueExpression = "System.Windows.Media.Brushes.White")]
     // Outline color and thickness
-    [DependencyProperty<Brush>("OutlineBrush")]
+    [DependencyProperty<Brush>("OutlineBrush", DefaultValueExpression = "MakeBrush(\"#3A7A1E\")")]
     [DependencyProperty<double>("OutlineThickness", DefaultValue = 5.0)]
     // Drop shadow color and offset in pixels
-    [DependencyProperty<Brush>("ShadowBrush")]
-    [DependencyProperty<Vector>("ShadowOffset")]
+    [DependencyProperty<Brush>("ShadowBrush", DefaultValueExpression = "MakeBrush(\"#66000000\")")]
+    [DependencyProperty<Vector>("ShadowOffset", DefaultValueExpression = "new System.Windows.Vector(3, 4)")]
     // Font decoration forwarded to the font
     [DependencyProperty<double>("FontSize", DefaultValue = 48.0)]
-    [DependencyProperty<FontWeight>("FontWeight")]
-    [DependencyProperty<FontStyle>("FontStyle")]
-    [DependencyProperty<FontStretch>("FontStretch")]
+    [DependencyProperty<FontWeight>("FontWeight", DefaultValueExpression = "System.Windows.FontWeights.Bold")]
+    [DependencyProperty<FontStyle>("FontStyle", DefaultValueExpression = "System.Windows.FontStyles.Normal")]
+    [DependencyProperty<FontStretch>("FontStretch", DefaultValueExpression = "System.Windows.FontStretches.Normal")]
     public partial class OutlinedText : FrameworkElement
     {
         // Rounded arial is close enough to PPT font without having to install a proprietary font
         private static readonly FontFamily Font = new FontFamily("Arial Rounded MT Bold, Segoe UI, Arial");
 
+        // Letter geometry built once and reused until a text property changes
+        private Geometry? _textGeometry;
+        private Size _textSize;
+
         public OutlinedText()
         {
-            // Trigger re-render on window size change
+            // Trigger re-render on window size change, all defaults come from the DP metadata now
             SizeChanged += (_, __) => InvalidateVisual();
-
-            // Default color values
-            TextBrush = Brushes.White;
-            OutlineBrush = MakeBrush("#3A7A1E");
-            ShadowBrush = MakeBrush("#66000000");
-
-            // Default shadow offset and font style
-            ShadowOffset = new Vector(3, 4);
-            FontWeight = FontWeights.Bold;
-            FontStyle = FontStyles.Normal;
-            FontStretch = FontStretches.Normal;
         }
 
         // Rerender if property changes
@@ -60,6 +54,8 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             base.OnPropertyChanged(e);
             if (e.Property.OwnerType == typeof(OutlinedText))
             {
+                // Drop the cached word so it rebuilds with the new value
+                _textGeometry = null;
                 InvalidateMeasure();
                 InvalidateVisual();
             }
@@ -67,9 +63,10 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
 
         protected override void OnRender(DrawingContext drawingContext)
         {
-            // Build the text
-            Geometry? text = BuildText(out Size naturalSize);
+            // Reuse the cached word, only rebuilt when a text property changes
+            Geometry? text = EnsureText();
             if (text == null) return;
+            Size naturalSize = _textSize;
 
             // If scalable is on, scale the text to fit the element and center it
             int transformsPushed = 0;
@@ -107,6 +104,15 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             drawingContext.DrawGeometry(TextBrush, null, text);
 
             for (int i = 0; i < transformsPushed; i++) drawingContext.Pop();
+        }
+
+        /// <summary>
+        /// Builds the word once and hands back the cache on every later call
+        /// </summary>
+        private Geometry? EnsureText()
+        {
+            if (_textGeometry == null) _textGeometry = BuildText(out _textSize);
+            return _textGeometry;
         }
 
         /// <summary>
@@ -175,10 +181,21 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             Rect bounds = letters.Bounds;
             if (bounds.IsEmpty) return null;
 
+            // Vertical box from the font line, not the ink, so tall letters don't change the height
+            double top = bounds.Top;
+            double height = bounds.Height;
+            if (TextRotation == 0)
+            {
+                // Line height is the same for any letters at this size, offset letters just ride inside it
+                FormattedText lineMetrics = new FormattedText("Ag", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, FontSize, Brushes.Black, pixelsPerDip);
+                top = -maxOffset;
+                height = lineMetrics.Height + 2 * maxOffset;
+            }
+
             // Draw outline
             double outline = Math.Max(0, OutlineThickness);
             double shiftX = outline - bounds.Left - Math.Min(0, ShadowOffset.X);
-            double shiftY = outline - bounds.Top - Math.Min(0, ShadowOffset.Y);
+            double shiftY = outline - top - Math.Min(0, ShadowOffset.Y);
 
             // Render word and shift so that word is 0,0
             TransformGroup placement = new TransformGroup();
@@ -190,7 +207,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             // Leave room for outline
             naturalSize = new Size(
                 bounds.Width + 2 * outline + Math.Abs(ShadowOffset.X),
-                bounds.Height + 2 * outline + Math.Abs(ShadowOffset.Y)
+                height + 2 * outline + Math.Abs(ShadowOffset.Y)
             );
             return letters;
         }
@@ -199,8 +216,8 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
         {
             // Scalable asks for nothing so the parent stretches us, then we fit in OnRender
             if (Scalable) return new Size(0, 0);
-            BuildText(out Size naturalSize);
-            return naturalSize;
+            EnsureText();
+            return _textSize;
         }
 
         /// <summary>

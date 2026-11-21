@@ -85,7 +85,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views
                     Host = HostTextBox.Text,
                     Port = PortTextBox.Text,
                     Slot = SlotTextBox.Text,
-                    Password = PasswordBox.Password
+                    Password = PasswordInput.Text
                 };
 
                 // Offload off the UI thread so the window doesn't freeze while connecting
