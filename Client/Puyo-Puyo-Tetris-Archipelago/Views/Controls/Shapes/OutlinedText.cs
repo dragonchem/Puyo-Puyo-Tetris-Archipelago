@@ -13,6 +13,8 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
 
     // Scale the word to fill the element
     [DependencyProperty<bool>("Scalable", DefaultValue = false)]
+    // Where the scaled word sits in its box when Scalable is on
+    [DependencyProperty<HorizontalAlignment>("ContentAlignment", DefaultValueExpression = "System.Windows.HorizontalAlignment.Center")]
     // The word to render
     [DependencyProperty<string>("Text", DefaultValue = "Text")]
     // Angle to tilt the whole word at
@@ -28,6 +30,8 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
     // Drop shadow color and offset in pixels
     [DependencyProperty<Brush>("ShadowBrush", DefaultValueExpression = "MakeBrush(\"#66000000\")")]
     [DependencyProperty<Vector>("ShadowOffset", DefaultValueExpression = "new System.Windows.Vector(3, 4)")]
+    // Rounded arial is close enough to the PPT font
+    [DependencyProperty<FontFamily>("FontFamily", DefaultValueExpression = "new System.Windows.Media.FontFamily(\"Arial Rounded MT Bold, Segoe UI, Arial\")")]
     // Font decoration forwarded to the font
     [DependencyProperty<double>("FontSize", DefaultValue = 48.0)]
     [DependencyProperty<FontWeight>("FontWeight", DefaultValueExpression = "System.Windows.FontWeights.Bold")]
@@ -35,9 +39,6 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
     [DependencyProperty<FontStretch>("FontStretch", DefaultValueExpression = "System.Windows.FontStretches.Normal")]
     public partial class OutlinedText : FrameworkElement
     {
-        // Rounded arial is close enough to PPT font without having to install a proprietary font
-        private static readonly FontFamily Font = new FontFamily("Arial Rounded MT Bold, Segoe UI, Arial");
-
         // Letter geometry built once and reused until a text property changes
         private Geometry? _textGeometry;
         private Size _textSize;
@@ -73,7 +74,11 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             if (Scalable && ActualWidth > 0 && ActualHeight > 0 && naturalSize.Width > 0 && naturalSize.Height > 0)
             {
                 double scale = Math.Min(ActualWidth / naturalSize.Width, ActualHeight / naturalSize.Height);
-                double offsetX = (ActualWidth - naturalSize.Width * scale) / 2.0;
+                double scaledWidth = naturalSize.Width * scale;
+                // Align the element
+                double offsetX = (ActualWidth - scaledWidth) / 2.0;
+                if (ContentAlignment == HorizontalAlignment.Left) offsetX = 0;
+                if (ContentAlignment == HorizontalAlignment.Right) offsetX = ActualWidth - scaledWidth;
                 double offsetY = (ActualHeight - naturalSize.Height * scale) / 2.0;
                 drawingContext.PushTransform(new TranslateTransform(offsetX, offsetY));
                 drawingContext.PushTransform(new ScaleTransform(scale, scale));
@@ -125,7 +130,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             if (string.IsNullOrEmpty(Text) || FontSize <= 0) return null;
 
             // Load font and offset ranges
-            Typeface typeface = new Typeface(Font, FontStyle, FontWeight, FontStretch);
+            Typeface typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
             double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
             double maxOffset = Math.Max(0, LetterOffset);
             double maxTilt = LetterRotation;

@@ -18,11 +18,15 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
     [DependencyProperty<bool>("ShowDots", DefaultValue = false)]
     // Clip the child content strictly to the four point quad so nothing spills past it
     [DependencyProperty<bool>("StrictBounds", DefaultValue = false)]
+    // If the outlines are inside the quad or outside for offsets
+    [DependencyProperty<bool>("ContainStroke", DefaultValue = false)]
     // Points, 1 = topleft, 2 = topright, 3 = bottomright, 4 = bottomleft
     [DependencyProperty<Point>("Point1", DefaultValueExpression = "new System.Windows.Point(0, 0)")]
     [DependencyProperty<Point>("Point2", DefaultValueExpression = "new System.Windows.Point(0, 100)")]
     [DependencyProperty<Point>("Point3", DefaultValueExpression = "new System.Windows.Point(100, 100)")]
     [DependencyProperty<Point>("Point4", DefaultValueExpression = "new System.Windows.Point(100, 0)")]
+    // Corner rounding on the quad
+    [DependencyProperty<double>("CornerRadius", DefaultValue = 0.0)]
 
     // Brush to use to fill the background
     [DependencyProperty<Brush>("Fill")]
@@ -40,6 +44,8 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
     [DependencyProperty<double>("DotAngle", DefaultValue = 0.0)]
     // Angle at which the dots grow along
     [DependencyProperty<double>("GrowAngle", DefaultValue = 0.0)]
+    // Square grid or staggered grid for the dots
+    [DependencyProperty<bool>("DotStagger", DefaultValueExpression = "true")]
     // Inner outline color and width
     [DependencyProperty<Brush>("InnerOutlineBrush")]
     [DependencyProperty<double>("InnerOutlineWidth", DefaultValue = 4.0)]
@@ -90,15 +96,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             Point corner4 = ScaleCorner(Point4, size);
 
             // Build the quad from the four corners
-            StreamGeometry quad = new StreamGeometry();
-            using (StreamGeometryContext ctx = quad.Open())
-            {
-                ctx.BeginFigure(corner1, true, true);
-                ctx.LineTo(corner2, true, false);
-                ctx.LineTo(corner3, true, false);
-                ctx.LineTo(corner4, true, false);
-            }
-            quad.Freeze();
+            StreamGeometry quad = BuildQuad(corner1, corner2, corner3, corner4);
 
             // Render drop shadow first
             if (ShadowOffset.X != 0 || ShadowOffset.Y != 0)
@@ -138,6 +136,67 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
         {
             if (brush == null || thickness <= 0) return;
             drawingContext.DrawGeometry(null, new Pen(brush, thickness), geometry);
+        }
+
+        /// <summary>
+        /// Builds the quad
+        /// </summary>
+        private StreamGeometry BuildQuad(Point corner1, Point corner2, Point corner3, Point corner4)
+        {
+            StreamGeometry quad = new StreamGeometry();
+            using (StreamGeometryContext ctx = quad.Open())
+            {
+                // Sharp corners
+                if (CornerRadius <= 0)
+                {
+                    ctx.BeginFigure(corner1, true, true);
+                    ctx.LineTo(corner2, true, false);
+                    ctx.LineTo(corner3, true, false);
+                    ctx.LineTo(corner4, true, false);
+                }
+                else RoundQuad(ctx, corner1, corner2, corner3, corner4);
+            }
+            quad.Freeze();
+            return quad;
+        }
+
+        /// <summary>
+        /// Builds the quad with rounded corners
+        /// </summary>
+        private void RoundQuad(StreamGeometryContext ctx, Point corner1, Point corner2, Point corner3, Point corner4)
+        {
+            Point[] corners = new Point[] { corner1, corner2, corner3, corner4 };
+            for (int i = 0; i < 4; i++)
+            {
+                Point prev = corners[(i + 3) % 4];
+                Point curr = corners[i];
+                Point next = corners[(i + 1) % 4];
+
+                // Points for curve
+                Point before = EdgePoint(curr, prev);
+                Point after = EdgePoint(curr, next);
+
+                // Draw curved corner
+                if (i == 0) ctx.BeginFigure(before, true, true);
+                else ctx.LineTo(before, true, false);
+                ctx.QuadraticBezierTo(curr, after, true, false);
+            }
+        }
+
+        /// <summary>
+        /// Points for curving
+        /// </summary>
+        private Point EdgePoint(Point from, Point toward)
+        {
+            double dx = toward.X - from.X;
+            double dy = toward.Y - from.Y;
+            double length = Math.Sqrt(dx * dx + dy * dy);
+            if (length <= 0) return from;
+
+            // Never pull past the middle of the edge
+            double reach = Math.Min(CornerRadius, length / 2);
+            double t = reach / length;
+            return new Point(from.X + dx * t, from.Y + dy * t);
         }
 
         /// <summary>
@@ -281,9 +340,9 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             fillDots = new GeometryGroup() { FillRule = FillRule.Nonzero };
             for (int row = -steps; row <= steps; row++)
             {
-                // Offset every other row for the staggered look
+                // Offset every other row for the staggered look, unless a plain square grid is wanted
                 double staggeredColumn = 0.0;
-                if ((row & 1) != 0) staggeredColumn = 0.5;
+                if (DotStagger && (row & 1) != 0) staggeredColumn = 0.5;
                 for (int column = -steps; column <= steps; column++)
                 {
                     double columnIndex = column + staggeredColumn;
@@ -337,22 +396,52 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
         }
 
         /// <summary>
-        /// Maps a corner into the render size, stretched to fill when Scalable
+        /// Room kept inside our own bounds for the outline band and shadow so the stroke never spills past the edge
+        /// </summary>
+        private Thickness StrokeInset()
+        {
+            // Outer outline draws centered on the quad edge, so the full band hangs outside the quad
+            double band = Math.Max(0, InnerOutlineWidth) + Math.Max(0, OuterOutlineWidth);
+            // Shadow is that band shifted by the offset, so it reaches further on whichever side it points
+            double left = band + Math.Max(0, -ShadowOffset.X);
+            double top = band + Math.Max(0, -ShadowOffset.Y);
+            double right = band + Math.Max(0, ShadowOffset.X);
+            double bottom = band + Math.Max(0, ShadowOffset.Y);
+            return new Thickness(left, top, right, bottom);
+        }
+
+        /// <summary>
+        /// The box the quad scales into, pulled in from the edges to leave room for the stroke
+        /// </summary>
+        private Rect ScaleBox(Size size)
+        {
+            // Off by default, and non scalable draws at native coords, so the whole element is the box
+            if (!Scalable || !ContainStroke) return new Rect(0, 0, size.Width, size.Height);
+            Thickness inset = StrokeInset();
+            double width = size.Width - inset.Left - inset.Right;
+            double height = size.Height - inset.Top - inset.Bottom;
+            // Too small to hold the band, so fill rather than invert
+            if (width <= 0 || height <= 0) return new Rect(0, 0, size.Width, size.Height);
+            return new Rect(inset.Left, inset.Top, width, height);
+        }
+
+        /// <summary>
+        /// Maps a corner into the render size, stretched to fill the inset box when Scalable
         /// </summary>
         private Point ScaleCorner(Point corner, Size size)
         {
-            double scaleX = 1.0;
-            double scaleY = 1.0;
             if (Scalable && size.Width > 0 && size.Height > 0)
             {
                 Size extent = QuadExtent();
                 if (extent.Width > 0 && extent.Height > 0)
                 {
-                    scaleX = size.Width / extent.Width;
-                    scaleY = size.Height / extent.Height;
+                    Rect box = ScaleBox(size);
+                    double scaleX = box.Width / extent.Width;
+                    double scaleY = box.Height / extent.Height;
+                    return new Point(box.X + corner.X * scaleX, box.Y + corner.Y * scaleY);
                 }
             }
-            return new Point(corner.X * scaleX, corner.Y * scaleY);
+            return new Point(corner.X, corner.Y);
         }
 
         /// <summary>
@@ -364,9 +453,10 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             Size extent = QuadExtent();
             if (extent.Width <= 0 || extent.Height <= 0) return 1.0;
 
-            // Average the two axes so round dots stay round
-            double scaleX = size.Width / extent.Width;
-            double scaleY = size.Height / extent.Height;
+            // Scale from the inset box so the dots track the drawn quad, not the full element
+            Rect box = ScaleBox(size);
+            double scaleX = box.Width / extent.Width;
+            double scaleY = box.Height / extent.Height;
             return Math.Sqrt(scaleX * scaleY);
         }
 
@@ -439,16 +529,13 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             // Offset
             double ox = bounds.X;
             double oy = bounds.Y;
-            StreamGeometry quad = new StreamGeometry();
-            using (StreamGeometryContext ctx = quad.Open())
-            {
-                ctx.BeginFigure(new Point(c1.X - ox, c1.Y - oy), true, true);
-                ctx.LineTo(new Point(c2.X - ox, c2.Y - oy), true, false);
-                ctx.LineTo(new Point(c3.X - ox, c3.Y - oy), true, false);
-                ctx.LineTo(new Point(c4.X - ox, c4.Y - oy), true, false);
-            }
-            quad.Freeze();
-            return quad;
+
+            // Shift the corners into the child space, reuse the rounded builder
+            Point o1 = new Point(c1.X - ox, c1.Y - oy);
+            Point o2 = new Point(c2.X - ox, c2.Y - oy);
+            Point o3 = new Point(c3.X - ox, c3.Y - oy);
+            Point o4 = new Point(c4.X - ox, c4.Y - oy);
+            return BuildQuad(o1, o2, o3, o4);
         }
 
         /// <summary>

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection;
 using Puyo_Puyo_Tetris_Archipelago.Game;
 using Puyo_Puyo_Tetris_Archipelago.Views;
 using Puyo_Puyo_Tetris_Archipelago.Views.Classes;
@@ -24,7 +25,8 @@ namespace Puyo_Puyo_Tetris_Archipelago
         private readonly APSetupView _apSetupView;
         private readonly APDevMenu _devMenu;
         private readonly IGameBridge _gameBridge;
-        
+        private readonly IArchipelagoConnection _apConnection;
+
         // Classes in constructor are injected by dependency injection
         public MainWindow(
             NavigationService clientEvents,
@@ -33,7 +35,8 @@ namespace Puyo_Puyo_Tetris_Archipelago
             APDevMenu apDevMenu,
             APSetupView apSetupView,
             APTrackerView apTrackerView,
-            IGameBridge gameBridge
+            IGameBridge gameBridge,
+            IArchipelagoConnection apConnection
         )
         {
             // Initializes the window for rendering
@@ -47,6 +50,7 @@ namespace Puyo_Puyo_Tetris_Archipelago
             _apSetupView = apSetupView;
             _apTrackerView = apTrackerView;
             _gameBridge = gameBridge;
+            _apConnection = apConnection;
 
             // Show setup screen
             ViewRoot.Children.Add(_apSetupView);
@@ -54,12 +58,26 @@ namespace Puyo_Puyo_Tetris_Archipelago
             // Subscribe to events
             _clientEvents.OnViewChange += OnViewChange;
 
+            // Lost connection goes back to setup
+            _apConnection.OnDisconnected += OnDisconnected;
+
             _logger.LogInformation("Initialized.");
 
             // Start main game loop
             _gameLoop.Start();
 
             _gameBridge.OnElevationRequired += OnElevationRequired;
+        }
+
+        // Go to setup when disconnected
+        private void OnDisconnected(object? sender, EventArgs e)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                ShowSetup();
+                MessageBox.Show("Connection lost.", "Disconnected",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            });
         }
 
         private void OnElevationRequired(object? sender, EventArgs e)

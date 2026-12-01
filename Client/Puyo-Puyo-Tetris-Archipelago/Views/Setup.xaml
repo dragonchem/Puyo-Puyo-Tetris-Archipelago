@@ -10,7 +10,6 @@
     xmlns:ppc="clr-namespace:Puyo_Puyo_Tetris_Archipelago.Views.Controls"
     mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 >
-    <!--Main grid, layout header auto, body fill-->
     <Grid Name="MainGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="2*"/>
@@ -49,11 +48,12 @@
         </Grid>
 
         <!--Main body parallelogram-->
-        <ppts:PptShape Grid.Row="1" Grid.RowSpan="4" Scalable="True" StrictBounds="True" Margin="-5,-5,-5,-5" Fill="White" InnerOutlineBrush="#646664" InnerOutlineWidth="5" OuterOutlineWidth="0" ShadowOffset="0,8" Point1="0,10" Point2="100,0" Point3="100,100" Point4="0,110">
+        <ppts:PptShape Grid.Row="1" Grid.RowSpan="4" Scalable="True" StrictBounds="True" Margin="-5,-5,-5,-5" Fill="#F6F6F6" InnerOutlineBrush="#646664" InnerOutlineWidth="5" OuterOutlineWidth="0" ShadowOffset="0,8" Point1="0,10" Point2="100,0" Point3="100,100" Point4="0,110">
             <Grid Name="Body" Margin="0,5">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="6*"/>
                     <RowDefinition Height="1*" />
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!--Inner purple settings box-->
@@ -109,7 +109,7 @@
 
 
                 <!--Auto scaling button-->
-                <Button Grid.Row="1" Click="ConnectButton_Click" Name="ConnectButton" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,4,0,10" Cursor="Hand"
+                <Button Grid.Row="1" Click="ConnectButton_Click" Name="ConnectButton" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,4" Cursor="Hand"
                         Width="{Binding ActualWidth, ElementName=InputPanel}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
@@ -148,10 +148,18 @@
                                         </Setter.Value>
                                     </Setter>
                                 </Trigger>
+                                <!--When disabled-->
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+                                </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Button.Template>
                 </Button>
+
+                <!--Some extra explanation when button is disabled-->
+                <TextBlock Grid.Row="2" x:Name="LaunchHint" Text="Launch the game before connecting" FontSize="11" Foreground="Black"
+                           HorizontalAlignment="Center" Margin="0,0,0,2"/>
             </Grid>
         </ppts:PptShape>
 

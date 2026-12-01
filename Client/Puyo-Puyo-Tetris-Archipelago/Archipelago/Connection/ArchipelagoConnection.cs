@@ -2,6 +2,7 @@
 using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
+using Archipelago.MultiClient.Net.MessageLog.Parts;
 using Archipelago.MultiClient.Net.Models;
 using System;
 using System.Collections.Generic;
@@ -49,7 +50,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         public event EventHandler? OnDisconnected;
         public event EventHandler? OnItemsChanged;
         public event EventHandler? OnLocationsChanged;
-        public event EventHandler<string>? OnMessage;
+        public event EventHandler<MessagePart[]>? OnMessage;
         public event EventHandler<string>? OnError;
 
         /// <summary>
@@ -185,7 +186,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         /// <param name="message"></param>
         private void MessageLog_OnMessageReceived(LogMessage message)
         {
-            OnMessage?.Invoke(this, message.ToString());
+            OnMessage?.Invoke(this, message.Parts);
         }
 
         /// <summary>
@@ -229,6 +230,18 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
             {
                 if (_session == null) return;
                 _session.SetGoalAchieved();
+            });
+        }
+
+        /// <summary>
+        /// Sends a chat message to the server
+        /// </summary>
+        public void Say(string text)
+        {
+            Task.Run(() =>
+            {
+                if (_session == null || string.IsNullOrWhiteSpace(text)) return;
+                _session.Say(text);
             });
         }
     }

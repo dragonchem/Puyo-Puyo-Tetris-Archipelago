@@ -61,6 +61,13 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views
                     AttachedText.Text = "Not Attached";
                     AttachedText.OutlineBrush = DetachedOutline;
                 }
+
+                // Do not allow connecting if game is not attached
+                ConnectButton.IsEnabled = _game.Attached;
+
+                // Show extra hint when disabled
+                if (_game.Attached) LaunchHint.Visibility = Visibility.Collapsed;
+                else LaunchHint.Visibility = Visibility.Visible;
             });
         }
 
@@ -91,8 +98,8 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views
                 // Offload off the UI thread so the window doesn't freeze while connecting
                 bool connected = await Task.Run(() => _apConnection.Connect(info));
 
-                // Only navigate once we're actually connected
-                if (connected)
+                // Only navigate once we're connected and the game is attached
+                if (connected && _game.Attached)
                     _navigationService.ChangeView(ViewType.Tracker);
             }
             catch (TaskCanceledException err)
@@ -110,7 +117,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views
             finally
             {
                 ConnectButton.Content = originalContent;
-                ConnectButton.IsEnabled = true;
+                ConnectButton.IsEnabled = _game.Attached;
             }
         }
     }
