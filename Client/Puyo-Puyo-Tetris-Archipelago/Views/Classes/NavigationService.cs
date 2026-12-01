@@ -30,7 +30,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Classes
         private void GlobalKeyDown(object sender, KeyEventArgs e)
         {
             // If F9 pressed at any time, trigger view change event to devmenu
-            if (e.Key == Key.F9) OnViewChange?.Invoke(this, ViewType.DevMenu);
+            //if (e.Key == Key.F9) OnViewChange?.Invoke(this, ViewType.DevMenu);
         }
 
         // Events

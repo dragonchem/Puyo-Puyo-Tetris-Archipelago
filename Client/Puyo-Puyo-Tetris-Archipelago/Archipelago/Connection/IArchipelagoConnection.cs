@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Archipelago.MultiClient.Net.MessageLog.Parts;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -33,7 +34,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         event EventHandler? OnDisconnected;
         event EventHandler? OnItemsChanged;
         event EventHandler? OnLocationsChanged;
-        event EventHandler<string>? OnMessage;
+        event EventHandler<MessagePart[]>? OnMessage;
         event EventHandler<string>? OnError;
 
         /// <summary>
@@ -58,5 +59,10 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         /// Marks the game as completed
         /// </summary>
         void SendGoal();
+
+        /// <summary>
+        /// Sends a chat message to the server
+        /// </summary>
+        void Say(string text);
     }
 }
