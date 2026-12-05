@@ -116,9 +116,9 @@
 
 		<Style x:Key="TileLabel" TargetType="ppts:OutlinedText">
 			<Setter Property="FontSize" Value="34"/>
-			<Setter Property="OutlineThickness" Value="3"/>
+			<Setter Property="InnerOutlineWidth" Value="3"/>
 			<Setter Property="TextBrush" Value="White"/>
-			<Setter Property="OutlineBrush" Value="#096E34"/>
+			<Setter Property="InnerOutlineBrush" Value="#096E34"/>
 			<Setter Property="ShadowOffset" Value="0,0"/>
 			<Setter Property="HorizontalAlignment" Value="Center"/>
 		</Style>
@@ -154,14 +154,14 @@
 							<ColumnDefinition Width="2*"/>
 							<ColumnDefinition Width="1*"/>
 						</Grid.ColumnDefinitions>
-						<ppts:OutlinedText Grid.Column="0" Text="Connected" OutlineBrush="#14225E" Scalable="True" ContentAlignment="Center" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,4" LetterOffset="3" LetterRotation="3" TextRotation="-4"/>
+						<ppts:OutlinedText Grid.Column="0" Text="Connected" InnerOutlineBrush="#14225E" Scalable="True" ContentAlignment="Center" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,4" LetterOffset="3" LetterRotation="3" TextRotation="-4"/>
 						<Grid Grid.Column="1" Margin="0,8">
 							<Grid.RowDefinitions>
 								<RowDefinition Height="1*"/>
 								<RowDefinition Height="1.5*"/>
 							</Grid.RowDefinitions>
-							<ppts:OutlinedText Grid.Row="0" Text="Slot name:" Scalable="True" ContentAlignment="Center" FontSize="16" OutlineThickness="3" TextBrush="White" OutlineBrush="#14225E" ShadowOffset="0,0" TextRotation="-4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,1"/>
-							<ppts:OutlinedText Grid.Row="1" Text="Chem" Scalable="True" ContentAlignment="Center" FontSize="26" OutlineThickness="4" TextBrush="White" OutlineBrush="#14225E" ShadowOffset="0,0" LetterOffset="2" LetterRotation="2" TextRotation="-4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,1"/>
+							<ppts:OutlinedText Grid.Row="0" Text="Slot name:" Scalable="True" ContentAlignment="Center" FontSize="16" InnerOutlineWidth="3" TextBrush="White" InnerOutlineBrush="#14225E" ShadowOffset="0,0" TextRotation="-4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,1"/>
+							<ppts:OutlinedText x:Name="SlotNameValue" Grid.Row="1" Text="—" Scalable="True" ContentAlignment="Center" FontSize="26" InnerOutlineWidth="4" TextBrush="White" InnerOutlineBrush="#14225E" ShadowOffset="0,0" LetterOffset="2" LetterRotation="2" TextRotation="-4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,1"/>
 						</Grid>
 					</Grid>
 				</ppts:PptShape>
@@ -200,8 +200,8 @@
 													<ColumnDefinition Width="0.7*"/>
 													<ColumnDefinition Width="0.14*"/>
 												</Grid.ColumnDefinitions>
-												<ppts:OutlinedText Grid.Column="0" Scalable="True" ContentAlignment="Left" Text="GOAL" FontFamily="Arial Black" FontSize="42" OutlineThickness="0" TextBrush="White" ShadowOffset="0,0" TextRotation="-6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,6"/>
-												<ppts:OutlinedText x:Name="GoalValue" Grid.Column="2" Scalable="True" ContentAlignment="Center" Text="0%" FontFamily="Segoe UI" FontSize="30" OutlineThickness="3" TextBrush="White" OutlineBrush="#535758" ShadowOffset="0,0" TextRotation="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,6"/>
+												<ppts:OutlinedText Grid.Column="0" Scalable="True" ContentAlignment="Left" Text="GOAL" FontFamily="{x:Static v:AppFonts.Display}" FontSize="42" InnerOutlineWidth="0" TextBrush="White" ShadowOffset="0,0" TextRotation="-6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,6" FontWeight="UltraBold"/>
+												<ppts:OutlinedText x:Name="GoalValue" Grid.Column="2" Scalable="True" ContentAlignment="Center" Text="0%"  FontSize="30" InnerOutlineWidth="3" TextBrush="White" InnerOutlineBrush="#535758" ShadowOffset="0,0" TextRotation="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,6"/>
 											</Grid>
 										</ppts:PptShape>
 									</Grid>
@@ -226,19 +226,28 @@
 													<ColumnDefinition Width="11*"/>
 													<ColumnDefinition Width="9*"/>
 												</Grid.ColumnDefinitions>
-												<ppts:OutlinedText Grid.Column="0" Scalable="True" ContentAlignment="Left" Text="STARS" FontFamily="Arial Black" FontSize="42" OutlineThickness="0" TextBrush="White" ShadowOffset="0,0" TextRotation="-6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,6"/>
+												<ppts:OutlinedText Grid.Column="0" Scalable="True" ContentAlignment="Left" Text="STARS" FontFamily="{x:Static v:AppFonts.Display}" FontSize="42" InnerOutlineWidth="0" TextBrush="White" ShadowOffset="0,0" TextRotation="-6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,6" FontWeight="UltraBold"/>
 											</Grid>
 										</ppts:PptShape>
 										<!--Internal dark section-->
 										<ppts:PptShape Grid.Column="1" Margin="0" Scalable="True" ShowDots="True" Point1="20,0" Point2="100,0" Point3="82,100" Point4="0,100" CornerRadius="12"
 											DotAngle="8" GrowAngle="50" DotStagger="False" DotMinDiameter="1" DotMaxDiameter="4" DotSpacing="5" DotBrush="#3991CE"
 											Fill="#177CC7" OuterOutlineWidth="0" InnerOutlineWidth="0" ShadowOffset="0,0">
-											<ppts:OutlinedText x:Name="StarsValue" Text="0 / 300" Scalable="True" ContentAlignment="Center" FontFamily="Segoe UI" FontSize="30" OutlineThickness="3" TextBrush="White" OutlineBrush="#535758" ShadowOffset="0,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="4,6"/>
+											<ppts:OutlinedText x:Name="StarsValue" Text="0 / 300" Scalable="True" ContentAlignment="Center" FontSize="30" InnerOutlineWidth="3" TextBrush="White" InnerOutlineBrush="#535758" ShadowOffset="0,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="4,6"/>
 										</ppts:PptShape>
 									</Grid>
 
 								</StackPanel>
 							</Grid>
+							<!--clear markers sit over the pills but under the progress header, placed by margin so no fixed height cell clips the stars-->
+							<!--origin is the card top, goal center sits 45 below it, stars center 111 below it-->
+							<Grid IsHitTestVisible="False" Margin="16,30,16,0" VerticalAlignment="Top">
+								<ppt:ClearMarker x:Name="GoalClearBadge" Visibility="Collapsed" d:Visibility="Visible"
+												 Width="210" Height="112" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-11,0,0"/>
+								<ppt:ClearMarker x:Name="StarsClearBadge" Visibility="Collapsed" d:Visibility="Visible"
+												 Width="210" Height="112" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,55,0,0"/>
+							</Grid>
+
 							<!--Progress header-->
 							<ppts:PptShape HorizontalAlignment="Left" VerticalAlignment="Top" Width="210" Height="44" Margin="18,12,0,0" Scalable="True" Point1="22,0" Point2="100,0" Point3="78,100" Point4="0,100"
 								OuterOutlineBrush="#9A6212" OuterOutlineWidth="3" InnerOutlineWidth="0" ShadowOffset="0,3" ContainStroke="True">
@@ -248,7 +257,7 @@
 										<GradientStop Color="#F08A12" Offset="1"/>
 									</LinearGradientBrush>
 								</ppts:PptShape.Fill>
-								<ppts:OutlinedText Text="Progress" OutlineBrush="#9A6212" Scalable="True"  LetterOffset="0" LetterRotation="0" TextRotation="0"/>
+								<ppts:OutlinedText Text="Progress" InnerOutlineBrush="#9A6212" Scalable="True"  LetterOffset="0" LetterRotation="0" TextRotation="0"/>
 							</ppts:PptShape>
 						</Grid>
 					</StackPanel>
@@ -285,9 +294,9 @@
 													</ppts:OutlinedText>
 													<!--Stars-->
 													<StackPanel x:Name="StarRow" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,-12,0,0">
-														<ppts:OutlinedText x:Name="Star1" Text="★" FontSize="32" OutlineThickness="1.5" OutlineBrush="#096E34" ShadowOffset="0,0" TextBrush="#009244"/>
-														<ppts:OutlinedText x:Name="Star2" Text="★" FontSize="32" OutlineThickness="1.5" OutlineBrush="#096E34" ShadowOffset="0,0" TextBrush="#009244"/>
-														<ppts:OutlinedText x:Name="Star3" Text="★" FontSize="32" OutlineThickness="1.5" OutlineBrush="#096E34" ShadowOffset="0,0" TextBrush="#009244"/>
+														<ppts:OutlinedText x:Name="Star1" Text="★" FontSize="32" InnerOutlineWidth="1.5" InnerOutlineBrush="#096E34" ShadowOffset="0,0" TextBrush="#009244"/>
+														<ppts:OutlinedText x:Name="Star2" Text="★" FontSize="32" InnerOutlineWidth="1.5" InnerOutlineBrush="#096E34" ShadowOffset="0,0" TextBrush="#009244"/>
+														<ppts:OutlinedText x:Name="Star3" Text="★" FontSize="32" InnerOutlineWidth="1.5" InnerOutlineBrush="#096E34" ShadowOffset="0,0" TextBrush="#009244"/>
 													</StackPanel>
 												</StackPanel>
 											</ppts:PptShape>
@@ -309,7 +318,7 @@
 												<DataTrigger Binding="{Binding ApUnlocked}" Value="False">
 													<Setter TargetName="StarRow" Property="Visibility" Value="Hidden"/>
 													<Setter TargetName="TileName" Property="ppts:OutlinedText.TextBrush" Value="#6F7673"/>
-													<Setter TargetName="TileName" Property="ppts:OutlinedText.OutlineBrush" Value="#01351C"/>
+													<Setter TargetName="TileName" Property="ppts:OutlinedText.InnerOutlineBrush" Value="#01351C"/>
 												</DataTrigger>
 											</DataTemplate.Triggers>
 										</DataTemplate>
@@ -327,7 +336,7 @@
 									<GradientStop Color="#3F6D11" Offset="1"/>
 								</LinearGradientBrush>
 							</ppts:PptShape.Fill>
-							<ppts:OutlinedText Text="Adventure" OutlineBrush="#2B4D0B" Scalable="True" LetterOffset="0" LetterRotation="0" TextRotation="0"/>
+							<ppts:OutlinedText Text="Adventure" InnerOutlineBrush="#2B4D0B" Scalable="True" LetterOffset="0" LetterRotation="0" TextRotation="0"/>
 						</ppts:PptShape>
 					</Grid>
 				</ScrollViewer>
@@ -349,7 +358,7 @@
 									<!--Read only RichTextBox so the colored text stays selectable, outer scroll does the scrolling-->
 									<RichTextBox x:Name="ChatLog" VerticalAlignment="Bottom" IsReadOnly="True" IsDocumentEnabled="True" IsTabStop="False"
 										Background="Transparent" BorderThickness="0" Padding="0" Foreground="#C9D4E6"
-										SelectionBrush="#0071BC" FontFamily="Consolas" FontSize="12"
+										SelectionBrush="#0071BC" FontFamily="{x:Static v:AppFonts.Mono}" FontSize="12"
 										VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"
 										PreviewMouseWheel="ChatLog_PreviewMouseWheel">
 										<FlowDocument PagePadding="0"/>
@@ -361,7 +370,7 @@
 						<!--Chat input-->
 						<Border Grid.Row="1" Margin="0,10,0,0" Background="#0A1120" CornerRadius="8" BorderBrush="#243247" BorderThickness="1">
 							<TextBox x:Name="ChatInput" PreviewKeyDown="ChatInput_KeyDown" Background="Transparent" Foreground="#C9D4E6" CaretBrush="#7FB2E8" SelectionBrush="#0071BC" BorderThickness="0"
-								FontFamily="Consolas" FontSize="13" Padding="8,6" MinHeight="22" MaxHeight="140"
+								FontFamily="{x:Static v:AppFonts.Mono}" FontSize="13" Padding="8,6" MinHeight="22" MaxHeight="140"
 								TextWrapping="Wrap" AcceptsReturn="False" VerticalScrollBarVisibility="Auto"/>
 						</Border>
 					</Grid>

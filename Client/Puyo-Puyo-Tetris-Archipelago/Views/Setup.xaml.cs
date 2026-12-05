@@ -54,12 +54,12 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views
                 if (_game.Attached)
                 {
                     AttachedText.Text = "Attached";
-                    AttachedText.OutlineBrush = AttachedOutline;
+                    AttachedText.InnerOutlineBrush = AttachedOutline;
                 }
                 else
                 {
                     AttachedText.Text = "Not Attached";
-                    AttachedText.OutlineBrush = DetachedOutline;
+                    AttachedText.InnerOutlineBrush = DetachedOutline;
                 }
 
                 // Do not allow connecting if game is not attached

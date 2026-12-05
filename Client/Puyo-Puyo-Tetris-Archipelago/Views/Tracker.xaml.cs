@@ -75,6 +75,10 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views
             _connection.OnMessage += OnChatMessage;
             _connection.OnError += OnChatError;
 
+            // Header slot name on connect
+            _connection.OnConnected += OnConnected;
+            UpdateSlotName();
+
             // Scroll fixes
             ProgressBlock.PreviewMouseWheel += ForwardWheelWhenPassive;
             AdventureBlock.PreviewMouseWheel += ForwardWheelWhenPassive;
@@ -84,6 +88,18 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views
         private void OnChatDisconnected(object? sender, EventArgs e)
         {
             Dispatcher.Invoke(() => ChatLog.Document.Blocks.Clear());
+        }
+
+        // Connected, refresh the header
+        private void OnConnected(object? sender, EventArgs e)
+        {
+            Dispatcher.Invoke(UpdateSlotName);
+        }
+
+        // Fill in the slot we are connected as
+        private void UpdateSlotName()
+        {
+            SlotNameValue.Text = _connection.SlotName ?? "—";
         }
 
         // Chat message received
@@ -213,12 +229,23 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views
             int starsCleared = 0;
             foreach (AdventureStage stage in stages) starsCleared += stage.Stars;
 
-            StarsValue.Text = $"{starsCleared} / {TotalStars}";
-
             int neededStars = ReadNeededStars();
+
+            // Full count until the options load
+            int target = TotalStars;
+            if (neededStars > 0) target = neededStars;
+
+            StarsValue.Text = $"{starsCleared} / {target}";
+
             int goalProgress = 0;
             if (neededStars > 0) goalProgress = Math.Min(100, (int)Math.Round(starsCleared / (double)neededStars * 100.0));
             GoalValue.Text = $"{goalProgress}%";
+
+            // Flash the clear badges once the target is hit
+            Visibility badge = Visibility.Collapsed;
+            if (neededStars > 0 && starsCleared >= neededStars) badge = Visibility.Visible;
+            GoalClearBadge.Visibility = badge;
+            StarsClearBadge.Visibility = badge;
         }
 
         // Calculate goal percentage
