@@ -24,14 +24,17 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
     [DependencyProperty<double>("LetterRotation", DefaultValue = 0.0)]
     // Brush to use for the text color
     [DependencyProperty<Brush>("TextBrush", DefaultValueExpression = "System.Windows.Media.Brushes.White")]
-    // Outline color and thickness
-    [DependencyProperty<Brush>("OutlineBrush", DefaultValueExpression = "MakeBrush(\"#3A7A1E\")")]
-    [DependencyProperty<double>("OutlineThickness", DefaultValue = 5.0)]
+    // Inner outline color and width
+    [DependencyProperty<Brush>("InnerOutlineBrush", DefaultValueExpression = "MakeBrush(\"#3A7A1E\")")]
+    [DependencyProperty<double>("InnerOutlineWidth", DefaultValue = 5.0)]
+    // Outer outline color and width
+    [DependencyProperty<Brush>("OuterOutlineBrush")]
+    [DependencyProperty<double>("OuterOutlineWidth", DefaultValue = 0.0)]
     // Drop shadow color and offset in pixels
     [DependencyProperty<Brush>("ShadowBrush", DefaultValueExpression = "MakeBrush(\"#66000000\")")]
     [DependencyProperty<Vector>("ShadowOffset", DefaultValueExpression = "new System.Windows.Vector(3, 4)")]
     // Rounded arial is close enough to the PPT font
-    [DependencyProperty<FontFamily>("FontFamily", DefaultValueExpression = "new System.Windows.Media.FontFamily(\"Arial Rounded MT Bold, Segoe UI, Arial\")")]
+    [DependencyProperty<FontFamily>("FontFamily", DefaultValueExpression = "Puyo_Puyo_Tetris_Archipelago.Views.AppFonts.Rounded")]
     // Font decoration forwarded to the font
     [DependencyProperty<double>("FontSize", DefaultValue = 48.0)]
     [DependencyProperty<FontWeight>("FontWeight", DefaultValueExpression = "System.Windows.FontWeights.Bold")]
@@ -85,27 +88,36 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
                 transformsPushed = 2;
             }
 
-            // Create pen for outline
-            double outline = Math.Max(0, OutlineThickness);
-            Pen? outlinePen = null;
-            if (outline > 0 && OutlineBrush != null)
+            // Pens for the two outlines
+            double inner = Math.Max(0, InnerOutlineWidth);
+            double outer = Math.Max(0, OuterOutlineWidth);
+            Pen? innerPen = null;
+            if (inner > 0 && InnerOutlineBrush != null)
             {
-                outlinePen = new Pen(OutlineBrush, 2 * outline) { LineJoin = PenLineJoin.Round };
+                innerPen = new Pen(InnerOutlineBrush, 2 * inner) { LineJoin = PenLineJoin.Round };
+            }
+
+            Pen? outerPen = null;
+            if (outer > 0 && OuterOutlineBrush != null)
+            {
+                outerPen = new Pen(OuterOutlineBrush, 2 * (inner + outer)) { LineJoin = PenLineJoin.Round };
             }
 
             // Draw drop shadow first
             if (ShadowBrush != null && (ShadowOffset.X != 0 || ShadowOffset.Y != 0))
             {
                 Pen? shadowPen = null;
-                if (outline > 0) shadowPen = new Pen(ShadowBrush, 2 * outline) { LineJoin = PenLineJoin.Round };
+                // cover the full silhouette including the outer outline
+                if (inner + outer > 0) shadowPen = new Pen(ShadowBrush, 2 * (inner + outer)) { LineJoin = PenLineJoin.Round };
 
                 drawingContext.PushTransform(new TranslateTransform(ShadowOffset.X, ShadowOffset.Y));
                 drawingContext.DrawGeometry(ShadowBrush, shadowPen, text);
                 drawingContext.Pop();
             }
 
-            // Outline behind, text on top
-            if (outlinePen != null) drawingContext.DrawGeometry(null, outlinePen, text);
+            // First outer outline, then inner, then text
+            if (outerPen != null) drawingContext.DrawGeometry(null, outerPen, text);
+            if (innerPen != null) drawingContext.DrawGeometry(null, innerPen, text);
             drawingContext.DrawGeometry(TextBrush, null, text);
 
             for (int i = 0; i < transformsPushed; i++) drawingContext.Pop();
@@ -197,10 +209,11 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
                 height = lineMetrics.Height + 2 * maxOffset;
             }
 
-            // Draw outline
-            double outline = Math.Max(0, OutlineThickness);
-            double shiftX = outline - bounds.Left - Math.Min(0, ShadowOffset.X);
-            double shiftY = outline - top - Math.Min(0, ShadowOffset.Y);
+            // Draw outline -> pad leaves room for both outlines
+            double outline = Math.Max(0, InnerOutlineWidth);
+            double pad = outline + Math.Max(0, OuterOutlineWidth);
+            double shiftX = pad - bounds.Left - Math.Min(0, ShadowOffset.X);
+            double shiftY = pad - top - Math.Min(0, ShadowOffset.Y);
 
             // Render word and shift so that word is 0,0
             TransformGroup placement = new TransformGroup();
@@ -209,10 +222,10 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls.Shapes
             letters.Transform = placement;
             letters.Freeze();
 
-            // Leave room for outline
+            // Leave room for both outlines
             naturalSize = new Size(
-                bounds.Width + 2 * outline + Math.Abs(ShadowOffset.X),
-                height + 2 * outline + Math.Abs(ShadowOffset.Y)
+                bounds.Width + 2 * pad + Math.Abs(ShadowOffset.X),
+                height + 2 * pad + Math.Abs(ShadowOffset.Y)
             );
             return letters;
         }

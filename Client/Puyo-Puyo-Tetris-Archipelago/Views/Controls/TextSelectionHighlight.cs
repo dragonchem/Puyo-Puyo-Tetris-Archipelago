@@ -12,7 +12,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls
     internal static class OverlayMetrics
     {
         // Same font the overlay draws
-        internal static readonly FontFamily Font = new FontFamily("Arial Rounded MT Bold, Segoe UI, Arial");
+        internal static readonly FontFamily Font = AppFonts.Rounded;
         // Same culture the overlay measures in
         private static readonly CultureInfo Culture = CultureInfo.CurrentUICulture;
 

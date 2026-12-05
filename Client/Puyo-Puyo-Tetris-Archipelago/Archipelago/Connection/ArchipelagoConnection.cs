@@ -24,6 +24,11 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         public bool Connected => _session?.Socket.Connected ?? false;
 
         /// <summary>
+        /// The slot we are logged in as
+        /// </summary>
+        public string? SlotName { get; private set; }
+
+        /// <summary>
         /// All the data we make available in the apworld
         /// </summary>
         public IReadOnlyDictionary<string, object>? SlotData { get; private set; }
@@ -71,6 +76,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
             Disconnect();
             _receivedItemIds.Clear();
             SlotData = null;
+            SlotName = null;
 
             ArchipelagoSession session = ArchipelagoSessionFactory.CreateSession(info.Host, int.Parse(info.Port!));
 
@@ -95,6 +101,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
             if (result is LoginSuccessful success)
             {
                 SlotData = success.SlotData;
+                SlotName = info.Slot;
                 OnConnected?.Invoke(this, EventArgs.Empty);
                 return true;
             }
