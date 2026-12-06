@@ -2,6 +2,7 @@
 using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
+using Archipelago.MultiClient.Net.MessageLog.Parts;
 using Archipelago.MultiClient.Net.Models;
 using System;
 using System.Collections.Generic;
@@ -21,6 +22,11 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         private readonly HashSet<long> _receivedItemIds = new HashSet<long>();
 
         public bool Connected => _session?.Socket.Connected ?? false;
+
+        /// <summary>
+        /// The slot we are logged in as
+        /// </summary>
+        public string? SlotName { get; private set; }
 
         /// <summary>
         /// All the data we make available in the apworld
@@ -49,7 +55,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         public event EventHandler? OnDisconnected;
         public event EventHandler? OnItemsChanged;
         public event EventHandler? OnLocationsChanged;
-        public event EventHandler<string>? OnMessage;
+        public event EventHandler<MessagePart[]>? OnMessage;
         public event EventHandler<string>? OnError;
 
         /// <summary>
@@ -70,6 +76,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
             Disconnect();
             _receivedItemIds.Clear();
             SlotData = null;
+            SlotName = null;
 
             ArchipelagoSession session = ArchipelagoSessionFactory.CreateSession(info.Host, int.Parse(info.Port!));
 
@@ -83,7 +90,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
                 GameName,
                 info.Slot,
                 ItemsHandlingFlags.AllItems, // Everything through events, even our local items
-                version: null,
+                version: Version.Parse("0.6.7"), // Seems to break on older versions
                 tags: null,
                 uuid: null,
                 password: string.IsNullOrEmpty(info.Password) ? null : info.Password,
@@ -94,6 +101,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
             if (result is LoginSuccessful success)
             {
                 SlotData = success.SlotData;
+                SlotName = info.Slot;
                 OnConnected?.Invoke(this, EventArgs.Empty);
                 return true;
             }
@@ -185,7 +193,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         /// <param name="message"></param>
         private void MessageLog_OnMessageReceived(LogMessage message)
         {
-            OnMessage?.Invoke(this, message.ToString());
+            OnMessage?.Invoke(this, message.Parts);
         }
 
         /// <summary>
@@ -229,6 +237,18 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
             {
                 if (_session == null) return;
                 _session.SetGoalAchieved();
+            });
+        }
+
+        /// <summary>
+        /// Sends a chat message to the server
+        /// </summary>
+        public void Say(string text)
+        {
+            Task.Run(() =>
+            {
+                if (_session == null || string.IsNullOrWhiteSpace(text)) return;
+                _session.Say(text);
             });
         }
     }
