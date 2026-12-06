@@ -30,7 +30,7 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls
         private static readonly Brush YellowText = MakeBrush("#FFFF02");
 
         // Font the overlay and hidden text both use
-        private static readonly FontFamily OverlayFont = new FontFamily("Arial Rounded MT Bold, Segoe UI, Arial");
+        private static readonly FontFamily OverlayFont = AppFonts.Rounded;
         private const double OverlayFontSize = 18.0;
 
         // Shared template built once and reused per instance
@@ -182,8 +182,8 @@ namespace Puyo_Puyo_Tetris_Archipelago.Views.Controls
             display.SetValue(OutlinedText.ScalableProperty, false);
             display.SetValue(OutlinedText.FontSizeProperty, 18.0);
             display.SetValue(OutlinedText.TextBrushProperty, Brushes.White);
-            display.SetValue(OutlinedText.OutlineBrushProperty, MakeBrush("#5800B0"));
-            display.SetValue(OutlinedText.OutlineThicknessProperty, 2.0);
+            display.SetValue(OutlinedText.InnerOutlineBrushProperty, MakeBrush("#5800B0"));
+            display.SetValue(OutlinedText.InnerOutlineWidthProperty, 2.0);
             display.SetValue(OutlinedText.ShadowOffsetProperty, new Vector(0, 0));
             display.SetValue(IsHitTestVisibleProperty, false);
             display.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center);

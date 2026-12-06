@@ -41,8 +41,8 @@
                         <ColumnDefinition Width="2*"/>
                     </Grid.ColumnDefinitions>
 
-                    <ppts:OutlinedText OutlineBrush="#135784" Scalable="True" Text="Game Status:" Margin="10" LetterOffset="4" LetterRotation="4" TextRotation="-4" Grid.Column="0" Grid.Row="2" Grid.RowSpan="2"></ppts:OutlinedText>
-                    <ppts:OutlinedText OutlineBrush="#821313" Scalable="True" Text="Not Attached" Margin="10" LetterOffset="4" LetterRotation="4" TextRotation="-4" Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" x:Name="AttachedText"></ppts:OutlinedText>
+                    <ppts:OutlinedText InnerOutlineBrush="#135784" Scalable="True" Text="Game Status:" Margin="10" LetterOffset="4" LetterRotation="4" TextRotation="-4" Grid.Column="0" Grid.Row="2" Grid.RowSpan="2"></ppts:OutlinedText>
+                    <ppts:OutlinedText InnerOutlineBrush="#821313" Scalable="True" Text="Not Attached" Margin="10" LetterOffset="4" LetterRotation="4" TextRotation="-4" Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" x:Name="AttachedText"></ppts:OutlinedText>
                 </Grid>
             </ppts:PptShape>
         </Grid>
@@ -70,7 +70,7 @@
                                     <ColumnDefinition Width="3*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="12" Background="#90DB7BFF" Margin="0,3"/>
-                                <ppts:OutlinedText Grid.Column="0" Text="Host:" FontSize="22" OutlineThickness="3" TextBrush="#FFE02E" OutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ppts:OutlinedText Grid.Column="0" Text="Host:" FontSize="22" InnerOutlineWidth="3" TextBrush="#FFE02E" InnerOutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 <ppc:PptTextBox Grid.Column="1" x:Name="HostTextBox" Height="36" Margin="6,10,10,10"/>
                             </Grid>
 
@@ -80,7 +80,7 @@
                                     <ColumnDefinition Width="3*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="12" Background="#90DB7BFF" Margin="0,3"/>
-                                <ppts:OutlinedText Grid.Column="0" Text="Port:" FontSize="22" OutlineThickness="3" TextBrush="#FFE02E" OutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ppts:OutlinedText Grid.Column="0" Text="Port:" FontSize="22" InnerOutlineWidth="3" TextBrush="#FFE02E" InnerOutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 <ppc:PptTextBox Grid.Column="1" x:Name="PortTextBox" Height="36" Margin="6,10,10,10" Text="38281"/>
                             </Grid>
 
@@ -90,7 +90,7 @@
                                     <ColumnDefinition Width="3*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="12" Background="#90DB7BFF" Margin="0,3"/>
-                                <ppts:OutlinedText Grid.Column="0" Text="Slot:" FontSize="22" OutlineThickness="3" TextBrush="#FFE02E" OutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ppts:OutlinedText Grid.Column="0" Text="Slot:" FontSize="22" InnerOutlineWidth="3" TextBrush="#FFE02E" InnerOutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 <ppc:PptTextBox Grid.Column="1" x:Name="SlotTextBox" Height="36" Margin="6,10,10,10"/>
                             </Grid>
 
@@ -100,7 +100,7 @@
                                     <ColumnDefinition Width="3*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="12" Background="#90DB7BFF" Margin="0,3"/>
-                                <ppts:OutlinedText Grid.Column="0" Text="Password:" FontSize="22" OutlineThickness="3" TextBrush="#FFE02E" OutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ppts:OutlinedText Grid.Column="0" Text="Password:" FontSize="22" InnerOutlineWidth="3" TextBrush="#FFE02E" InnerOutlineBrush="#24286B" ShadowOffset="0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 <ppc:PptTextBox Grid.Column="1" x:Name="PasswordInput" Height="36" Margin="6,10,10,10"/>
                             </Grid>
                         </StackPanel>
@@ -124,7 +124,7 @@
                                         </LinearGradientBrush>
                                     </ppts:PptShape.Fill>
                                 </ppts:PptShape>
-                                <ppts:OutlinedText x:Name="Label" OutlineBrush="#5800B0" ShadowOffset="0,0" Scalable="True" Text="Connect" Margin="0,5" LetterOffset="0" LetterRotation="0" TextRotation="0"/>
+                                <ppts:OutlinedText x:Name="Label" InnerOutlineBrush="#5800B0" ShadowOffset="0,0" Scalable="True" Text="Connect" Margin="0,5" LetterOffset="0" LetterRotation="0" TextRotation="0"/>
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <!--On hover-->
@@ -178,7 +178,7 @@
                             <GradientStop Color="#9E55E0" Offset="1"/>
                         </LinearGradientBrush>
                     </ppts:PptShape.Fill>
-                    <ppts:OutlinedText OutlineBrush="#5800B0" Scalable="True" Text="Archipelago" Margin="10" LetterOffset="4" LetterRotation="4" TextRotation="-8"></ppts:OutlinedText>
+                    <ppts:OutlinedText InnerOutlineBrush="#5800B0" Scalable="True" Text="Archipelago" Margin="10" LetterOffset="4" LetterRotation="4" TextRotation="-8"></ppts:OutlinedText>
                 </ppts:PptShape>
             </Grid>
         </Grid>

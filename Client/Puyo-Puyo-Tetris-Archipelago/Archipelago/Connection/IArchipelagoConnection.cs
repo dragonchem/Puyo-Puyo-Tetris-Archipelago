@@ -10,6 +10,11 @@ namespace Puyo_Puyo_Tetris_Archipelago.Archipelago.Connection
         bool Connected { get; }
 
         /// <summary>
+        /// The slot we are logged in as
+        /// </summary>
+        string? SlotName { get; }
+
+        /// <summary>
         /// All the data we make available in the apworld
         /// </summary>
         IReadOnlyDictionary<string, object>? SlotData { get; }
